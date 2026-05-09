@@ -1,0 +1,4 @@
+﻿Strategy,Selected households,Budget used (tenge),Total expected welfare (tenge),Improvement over random (%)
+Optimized (CATE-based),680,680000000,334926447.0,986.9
+Random,680,680000000,-37764678.0,baseline
+Current ASP,680,680000000,-39860778.0,-5.6

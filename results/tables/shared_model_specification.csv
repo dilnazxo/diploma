@@ -1,0 +1,32 @@
+Parameter,Value
+treatment_column,asp_received
+treatment_definition,"asp_received = 1 if ASP_AMOUNT > 0 and not missing, else 0"
+outcome_column,outcome_proxy
+outcome_definition,"AVG_INCOME_OPV (proxy, NOT a true post-treatment outcome)"
+feature_01,FAMILY_CNT
+feature_02,HEAD_AGE
+feature_03,HEAD_INCOME
+feature_04,IS_ABLE
+feature_05,IS_WORKING
+feature_06,min_living_price
+feature_07,DEBT_PASTDUE_VALUE
+feature_08,vulnerability_level
+feature_09,region_code
+feature_10,points
+feature_11,score_filtr1
+feature_12,score_filtr2
+feature_13,score_filtr3
+feature_14,score_filtr4
+feature_15,score_filtr5
+feature_16,score_filtr6
+feature_17,score_filtr7
+feature_18,score_filtr8
+number_of_features,18
+number_of_observations,77744
+number_of_treated,680
+number_of_control,77064
+treatment_rate_pct,0.87
+random_state,42
+cross_validation_folds,5
+excluded_from_X,"ASP_AMOUNT and DATE_ASP excluded to avoid data leakage"
+note_outcome,"Proxy outcome only. Not a true post-treatment variable. Replace OUTCOME_COL in src/utils.py when real outcome is available."

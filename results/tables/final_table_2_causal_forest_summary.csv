@@ -1,0 +1,12 @@
+﻿Metric,Value
+Average Treatment Effect (ATE),-50663.03
+ATE lower 95% CI,-51581.32
+ATE upper 95% CI,-49744.75
+Mean CATE,-50663.03
+Min CATE,-3013103.23
+Max CATE,2456350.34
+Median CATE,-18862.5
+Std CATE,130633.41
+Households with positive CATE,10511.0
+Positive CATE share (%),13.52
+Households with negative CATE,67233.0

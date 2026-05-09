@@ -1,0 +1,11 @@
+﻿Metric,Value
+Raw rows,77744.0
+Raw columns,45.0
+Processed rows,77744.0
+Processed columns,23.0
+Treatment = 1 (ASP received),680.0
+Treatment = 0 (no ASP),77064.0
+Treatment share (%),0.87
+Missing values in processed (total),0.0
+Proxy outcome mean,192025.31
+Proxy outcome std,361304.36
