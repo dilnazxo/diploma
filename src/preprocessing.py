@@ -6,15 +6,17 @@ This script:
 2. Creates treatment variable (asp_received).
 3. Encodes FAMILY_CATEGORY into vulnerability_level (A=1..E=5).
 4. Encodes OBLAST into region_code.
-5. Constructs a proxy outcome variable.
+5. Constructs a composite TARGETING_SCORE reflecting social need.
 6. Converts numeric columns safely, handles missing values.
 7. Removes leakage/irrelevant columns.
 8. Saves processed dataset and preprocessing summary.
 
-IMPORTANT LIMITATION:
-The dataset does NOT contain a true post-treatment outcome variable.
-AVG_INCOME_OPV is used as a proxy for demonstration purposes.
-When a real post-treatment outcome is available, replace OUTCOME_COL usage.
+MODELING OBJECTIVE:
+The targeting score is designed so that households with HIGHER social need
+(lower income, higher vulnerability, higher debt, larger family, lower
+employment stability) receive HIGHER scores. This aligns the model's
+priority scores with the real ASP policy goal of supporting vulnerable
+households.
 """
 
 import pandas as pd
@@ -64,18 +66,81 @@ def encode_region(series: pd.Series) -> pd.Series:
 
 def create_proxy_outcome(df: pd.DataFrame) -> pd.Series:
     """
-    Create proxy outcome variable for methodological demonstration.
-
-    LIMITATION: This is NOT a true post-treatment outcome. It is a baseline/concurrent
-    measure of household income per capita (AVG_INCOME_OPV). The interpretation of
-    causal effects estimated using this proxy is limited. This proxy is used solely
-    to demonstrate the Causal Forest methodology and policy targeting pipeline.
-
-    When a dataset with true post-treatment outcomes becomes available, replace this
-    function with the actual outcome variable.
+    Create proxy outcome variable (kept for backward compatibility).
+    AVG_INCOME_OPV as raw income per capita.
     """
     outcome = pd.to_numeric(df["AVG_INCOME_OPV"], errors="coerce").fillna(0)
     return outcome
+
+
+def create_targeting_score(df: pd.DataFrame) -> pd.Series:
+    """
+    Create a composite TARGETING SCORE reflecting household social need.
+
+    Higher score = higher social need = should be prioritised for ASP.
+
+    Components (each normalised to [0, 1] using rank-based percentile scaling):
+      1. Income need     — lower AVG_INCOME_OPV  → higher score  (inverted)
+      2. Vulnerability   — higher vulnerability_level → higher score
+      3. Debt burden     — higher DEBT_PASTDUE_VALUE  → higher score
+      4. Family size     — larger FAMILY_CNT          → higher score
+      5. Employment need — fewer IS_WORKING members   → higher score (inverted)
+      6. Ability need    — fewer IS_ABLE members      → higher score (inverted)
+      7. Scoring points  — lower points               → higher score (inverted)
+         (higher points in the scoring system correlate with lower need)
+
+    Weights reflect policy relevance:
+      income_need  : 0.25  (central poverty indicator)
+      vulnerability: 0.25  (official ASP categorisation)
+      debt_burden  : 0.15
+      family_size  : 0.10
+      employ_need  : 0.10
+      ability_need : 0.05
+      points_need  : 0.10
+
+    The final score is scaled to [0, 100] for interpretability.
+    """
+    def _rank_pct(s):
+        """Rank-based percentile normalisation to [0, 1]."""
+        return s.rank(method="average", pct=True)
+
+    # --- Components ---
+    income = pd.to_numeric(df["AVG_INCOME_OPV"], errors="coerce").fillna(0)
+    income_need = 1.0 - _rank_pct(income)  # lower income → higher need
+
+    vuln = df["vulnerability_level"] if "vulnerability_level" in df.columns else pd.Series(3, index=df.index)
+    vuln_need = _rank_pct(vuln)
+
+    debt = pd.to_numeric(df.get("DEBT_PASTDUE_VALUE", 0), errors="coerce").fillna(0)
+    debt_need = _rank_pct(debt)
+
+    family = pd.to_numeric(df.get("FAMILY_CNT", 1), errors="coerce").fillna(1)
+    family_need = _rank_pct(family)
+
+    working = pd.to_numeric(df.get("IS_WORKING", 0), errors="coerce").fillna(0)
+    employ_need = 1.0 - _rank_pct(working)  # fewer working → higher need
+
+    able = pd.to_numeric(df.get("IS_ABLE", 0), errors="coerce").fillna(0)
+    ability_need = 1.0 - _rank_pct(able)  # fewer able → higher need
+
+    pts = pd.to_numeric(df.get("points", 0), errors="coerce").fillna(0)
+    points_need = 1.0 - _rank_pct(pts)  # lower points → higher need
+
+    # --- Weighted composite ---
+    score = (
+        0.25 * income_need
+        + 0.25 * vuln_need
+        + 0.15 * debt_need
+        + 0.10 * family_need
+        + 0.10 * employ_need
+        + 0.05 * ability_need
+        + 0.10 * points_need
+    )
+
+    # Scale to [0, 100]
+    score = score * 100.0
+
+    return score
 
 
 def preprocess(df: pd.DataFrame) -> pd.DataFrame:
@@ -97,8 +162,9 @@ def preprocess(df: pd.DataFrame) -> pd.DataFrame:
     # --- Step 3: Encode region ---
     processed["region_code"] = encode_region(processed["OBLAST"])
 
-    # --- Step 4: Create proxy outcome ---
-    processed[OUTCOME_COL] = create_proxy_outcome(processed)
+    # --- Step 4: Create outcome variables ---
+    processed["outcome_proxy"] = create_proxy_outcome(processed)
+    processed[OUTCOME_COL] = create_targeting_score(processed)
 
     # --- Step 5: Convert numeric columns safely ---
     numeric_candidates = [
@@ -114,7 +180,8 @@ def preprocess(df: pd.DataFrame) -> pd.DataFrame:
 
     # --- Step 6: Select relevant columns ---
     keep_cols = (
-        ["FAMILY_ID", TREATMENT_COL, OUTCOME_COL, "ASP_AMOUNT", "OBLAST"]
+        ["FAMILY_ID", TREATMENT_COL, OUTCOME_COL, "outcome_proxy",
+         "ASP_AMOUNT", "OBLAST"]
         + COVARIATE_COLS
     )
     # Only keep columns that exist
@@ -159,8 +226,8 @@ def generate_preprocessing_summary(raw_df: pd.DataFrame, processed_df: pd.DataFr
             "Treatment = 0 (no ASP)",
             "Treatment share (%)",
             "Missing values in processed (total)",
-            "Proxy outcome mean",
-            "Proxy outcome std",
+            "Targeting score mean",
+            "Targeting score std",
         ],
         "Value": [
             raw_df.shape[0],
@@ -196,6 +263,8 @@ def main():
     processed_df = preprocess(raw_df)
     print(f"  Processed dataset shape: {processed_df.shape}")
     print(f"  Columns: {list(processed_df.columns)}")
+    print(f"  Targeting score mean: {processed_df[OUTCOME_COL].mean():.2f}")
+    print(f"  Targeting score std:  {processed_df[OUTCOME_COL].std():.2f}")
 
     # Treatment distribution
     print(f"\n[3/4] Treatment distribution:")

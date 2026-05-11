@@ -1,0 +1,5 @@
+﻿allocation_pair,overlap_count,size_A,size_B,overlap_share_of_A,overlap_share_of_B
+Current ASP allocation  vs  Causal Forest priority allocation,0,680,680,0.0,0.0
+Current ASP allocation  vs  DR-Learner priority allocation,168,680,680,24.71,24.71
+Causal Forest priority allocation  vs  DR-Learner priority allocation,0,680,680,0.0,0.0
+Current ASP allocation  vs  Random allocation,6,680,680,0.88,0.88

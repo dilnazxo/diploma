@@ -1,0 +1,5 @@
+﻿,allocation_strategy,N,mean_vulnerability_level,share_vulnerability_4_5_pct,mean_AVG_INCOME_OPV,mean_DEBT_PASTDUE_VALUE,share_has_debt_pct,mean_FAMILY_CNT,share_unemployed_pct,mean_targeting_score,mean_cf_priority_score,mean_dr_priority_score,overlap_with_current_ASP,overlap_with_current_ASP_pct
+0,Current ASP allocation,680,2.99,23.1,25658.0,2.46,3.1,6.45,17.5,61.06,1.73,3.59,680,100.0
+1,Causal Forest allocation,680,1.91,0.0,693308.0,2.9,3.1,2.5,0.0,27.36,13.03,0.14,0,0.0
+2,DR-Learner allocation,680,2.35,6.9,125509.0,3.18,3.5,7.42,1.9,46.95,2.89,8.19,168,24.7
+3,Random allocation,680,2.66,19.1,203398.0,2.09,2.6,3.86,24.3,48.79,1.76,0.35,6,0.9

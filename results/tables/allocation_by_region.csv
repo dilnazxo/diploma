@@ -1,0 +1,25 @@
+﻿allocation_strategy,region_code,selected_households,share_within_strategy,mean_vulnerability_level,mean_AVG_INCOME_OPV
+Current ASP allocation,0,26,3.82,2.69,27520.38
+Current ASP allocation,1,80,11.76,3.05,19941.56
+Current ASP allocation,2,387,56.91,2.99,24839.58
+Current ASP allocation,3,63,9.26,2.94,30249.3
+Current ASP allocation,4,121,17.79,3.07,24750.14
+Current ASP allocation,5,3,0.44,2.33,207694.33
+Causal Forest priority allocation,0,40,5.88,1.98,562369.1
+Causal Forest priority allocation,1,17,2.5,2.0,561856.94
+Causal Forest priority allocation,2,20,2.94,1.9,627149.15
+Causal Forest priority allocation,3,329,48.38,1.83,716115.85
+Causal Forest priority allocation,4,139,20.44,1.96,601453.58
+Causal Forest priority allocation,5,135,19.85,2.03,797453.67
+DR-Learner priority allocation,0,96,14.12,2.33,163024.74
+DR-Learner priority allocation,1,63,9.26,2.48,81509.59
+DR-Learner priority allocation,2,257,37.79,2.53,78426.22
+DR-Learner priority allocation,3,140,20.59,2.0,203724.6
+DR-Learner priority allocation,4,94,13.82,2.46,80931.91
+DR-Learner priority allocation,5,30,4.41,1.9,275860.03
+Random allocation,0,59,8.68,2.51,183615.95
+Random allocation,1,91,13.38,2.8,155854.65
+Random allocation,2,198,29.12,2.91,106602.99
+Random allocation,3,202,29.71,2.39,311818.81
+Random allocation,4,90,13.24,2.71,186518.24
+Random allocation,5,40,5.88,2.5,310324.58

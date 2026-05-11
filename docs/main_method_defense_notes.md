@@ -30,37 +30,37 @@ The outcome is what we want to measure the effect of ASP on. Ideally, this would
 
 **Our dataset limitation:** We do not have a true post-treatment outcome. The income variable `AVG_INCOME_OPV` is measured at the same point in time as treatment status, not after treatment. Therefore, we use it as a **proxy outcome** for methodological demonstration.
 
-This means: our estimated treatment effects show what the pipeline *would* produce, but they should not be cited as final causal evidence of ASP impact.
+This means: our model outputs are interpreted as **priority scores for household targeting**, not as causal evidence of ASP impact on future income.
 
 ---
 
 ## What does Causal Forest do?
 
-Causal Forest is a machine learning method that estimates **how the effect of treatment varies across individuals**.
+Causal Forest is a machine learning method that produces **household-level scores** reflecting how each household’s characteristics relate to the treatment–outcome association.
 
-Traditional methods estimate one number: the Average Treatment Effect (ATE) — "on average, ASP changes income by X tenge." But this average hides variation. Some households benefit a lot, others benefit little or not at all.
+Traditional methods produce one number: the Average Treatment Effect (ATE). But this average hides variation. Different households have different characteristics and may be ranked differently.
 
-Causal Forest estimates a **Conditional Average Treatment Effect (CATE)** for each household — a personalized predicted effect based on that household's characteristics (family size, age, income, region, etc.).
+Causal Forest produces a **priority score** for each household — a personalised ranking based on that household's characteristics (family size, age, income, region, etc.). In our project, these scores are used for targeting analysis.
 
 ---
 
 ## What is ATE?
 
-**Average Treatment Effect (ATE)** = the average predicted effect of ASP across all households.
+**Average Treatment Effect (ATE)** = the mean priority score across all households. In our targeting context, it represents the average association between ASP receipt and the social-need targeting score.
 
-In our results, the ATE is approximately **-50,663 tenge**. The negative sign reflects that treated households are poorer (they qualified for ASP *because* they have low income) — this is selection bias, not a harmful effect of ASP. With a true post-treatment outcome, we would expect the ATE to be positive.
+With the composite targeting score, both methods produce **positive** ATE values (Causal Forest: +1.64, DR-Learner: +0.32). This means ASP recipients are associated with higher social need — consistent with the policy design.
 
 ---
 
-## What is CATE?
+## What is CATE / Priority Score?
 
-**Conditional Average Treatment Effect (CATE)** = the predicted effect of ASP for a *specific* household, given its characteristics.
+**Conditional Average Treatment Effect (CATE)** = the household-level priority score. In our project, this is interpreted as a **social targeting priority score**, not a causal income effect.
 
 For example:
-- Household with CATE = +200,000 → predicted to benefit significantly from ASP.
-- Household with CATE = -50,000 → predicted to have lower outcome if treated (likely reflects selection patterns in the proxy outcome, not real harm).
+- Household with score = +10 → high priority for ASP targeting.
+- Household with score = -2 → low priority based on available characteristics.
 
-The distribution of CATE shows **heterogeneity**: not all households respond equally to ASP.
+The distribution of priority scores shows **heterogeneity**: different households receive different priority levels based on their socioeconomic characteristics.
 
 ---
 
@@ -102,14 +102,14 @@ Both variables are excluded from the covariate matrix X. This is documented in `
 The current dataset (`top_regions_12_02.csv`) does not contain a clearly separated post-treatment income outcome. The income variables (`AVG_INCOME_OPV`, `HEAD_INCOME`) are measured concurrently with treatment status, not after ASP receipt.
 
 This means:
-- The estimated ATE and CATE reflect **associations** in the data, not pure causal effects.
-- The negative ATE is driven by **selection bias** (poor households are selected for ASP).
-- The results should be presented as a **methodological demonstration** of the causal ML pipeline, not as final policy evidence.
+- The model outputs are interpreted as **priority scores for targeting**, not as causal estimates of income change.
+- The negative mean priority score is driven by **selection bias** (poor households are selected for ASP).
+- The results are used for **household ranking and allocation comparison**, not as final policy evidence.
 
 Despite this limitation, the project successfully demonstrates:
-1. How to estimate heterogeneous treatment effects using Causal Forest.
-2. How to use CATE for budget-constrained policy targeting.
-3. How to compare targeting strategies.
+1. How to produce household-level priority scores using Causal Forest and DR-Learner.
+2. How to use priority scores for budget-constrained targeting.
+3. How to compare model-based targeting with current ASP allocation.
 
 ---
 

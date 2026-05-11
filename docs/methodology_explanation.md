@@ -136,16 +136,16 @@ The full list of 18 features is documented in `results/tables/model_features.csv
 ## 8. What Limitations Exist?
 
 ### Data Limitations
-1. **No post-treatment outcome.** AVG_INCOME_OPV is a concurrent/baseline measure, not a future outcome measured after ASP receipt. The CATE estimates should not be interpreted as true causal effects.
+1. **No post-treatment outcome.** AVG_INCOME_OPV is a concurrent/baseline measure, not a future outcome measured after ASP receipt. Model outputs are interpreted as priority scores for targeting, not as causal estimates of income change.
 
-2. **Severe treatment imbalance.** Only 680 out of 77,744 households (0.87%) received ASP. This limits the model's ability to learn treatment effects precisely.
+2. **Severe treatment imbalance.** Only 680 out of 77,744 households (0.87%) received ASP. This limits the model's ability to produce precise priority score estimates.
 
 3. **No randomization.** ASP assignment is based on eligibility criteria, not random. Selection bias is present, and while the doubly-robust approach mitigates it, it cannot eliminate it without stronger assumptions.
 
 4. **Cross-sectional data.** We observe households at one point in time and cannot track changes before/after ASP receipt.
 
 ### Methodological Limitations
-5. **Proxy outcome interpretation.** The estimated "treatment effects" reflect associations in the data rather than true causal effects. The direction and magnitude may change with a real outcome.
+5. **Proxy outcome interpretation.** The estimated priority scores reflect associations in the data rather than causal effects. The direction and magnitude may change with a real post-treatment outcome.
 
 6. **Overlap assumption.** For causal inference, we need households at all covariate values to have a non-trivial probability of both receiving and not receiving ASP (positivity). With 0.87% treatment rate, this is borderline.
 

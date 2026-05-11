@@ -56,17 +56,17 @@ def generate_table_2():
 
     table = pd.DataFrame({
         "Metric": [
-            "Average Treatment Effect (ATE)",
+            "Mean priority score (ATE)",
             "ATE lower 95% CI",
             "ATE upper 95% CI",
-            "Mean CATE",
-            "Min CATE",
-            "Max CATE",
-            "Median CATE",
-            "Std CATE",
-            "Households with positive CATE",
-            "Positive CATE share (%)",
-            "Households with negative CATE",
+            "Mean priority score",
+            "Min priority score",
+            "Max priority score",
+            "Median priority score",
+            "Std priority score",
+            "Households with positive score",
+            "Positive score share (%)",
+            "Households with negative score",
         ],
         "Value": [
             round(vals["ATE"], 2),

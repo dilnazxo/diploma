@@ -1,0 +1,5 @@
+﻿allocation_strategy,selected_households,mean_AVG_INCOME_OPV,median_AVG_INCOME_OPV,mean_targeting_score,median_targeting_score,mean_HEAD_INCOME,median_HEAD_INCOME,mean_vulnerability_level,share_vulnerability_4_5,mean_DEBT_PASTDUE_VALUE,share_has_debt,mean_FAMILY_CNT,mean_HEAD_AGE,share_working,mean_points,mean_cf_priority_score,total_cf_priority_score,mean_dr_priority_score,total_dr_priority_score,mean_ASP_AMOUNT_if_available,total_estimated_cost_if_available
+Current ASP allocation,680,25657.84,17808.0,61.06,62.17,65652.91,29716.67,2.99,23.09,2.46,3.09,6.45,36.31,82.5,232.59,1.73,1178.36,3.59,2442.0,1185952.93,806447993.0
+Causal Forest priority allocation,680,693308.42,558423.0,27.36,26.7,990783.15,808720.4,1.91,0.0,2.9,3.09,2.5,51.84,100.0,991.88,13.03,8861.66,0.14,93.24,,
+DR-Learner priority allocation,680,125508.62,89867.5,46.95,46.06,71960.9,34120.0,2.35,6.91,3.18,3.53,7.42,38.61,98.09,635.06,2.89,1965.37,8.19,5572.1,1751870.27,294314206.0
+Random allocation,680,203397.84,87595.5,48.79,45.28,310270.68,91368.33,2.66,19.12,2.09,2.65,3.86,44.1,75.74,468.69,1.76,1199.19,0.35,235.68,1111027.0,6666162.0

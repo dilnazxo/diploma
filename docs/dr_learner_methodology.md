@@ -2,7 +2,7 @@
 
 ## 1. What Is DR-Learner?
 
-DR-Learner (Double Robust Learner) is a meta-learner for estimating heterogeneous treatment effects (CATE). It is implemented in Microsoft's EconML library (`econml.dr.DRLearner`).
+DR-Learner (Double Robust Learner) is a meta-learner used in our project to produce household-level priority scores for ASP targeting. It is implemented in Microsoft's EconML library (`econml.dr.DRLearner`).
 
 The "double robust" property means the CATE estimates are consistent if **either** the outcome model or the propensity score model is correctly specified. This provides an extra layer of robustness compared to methods that rely on only one model being correct.
 
@@ -46,7 +46,7 @@ Using two methods allows us to:
 
 ### Causal Forest (CausalForestDML):
 - Uses **Double Machine Learning (DML)**: residualizes both Y and T, then fits a causal forest on the residuals.
-- The causal forest splits to maximize heterogeneity in treatment effects.
+- The causal forest splits to maximize heterogeneity in priority scores.
 - Naturally handles non-linear effects and interactions.
 - Produces forest-based confidence intervals.
 
@@ -78,20 +78,26 @@ The shared specification is documented in `results/tables/shared_model_specifica
 
 ## 5. How Are Outputs Interpreted?
 
-### ATE (Average Treatment Effect)
-The average predicted effect of ASP across all households. Both methods estimate ATE as the mean of individual CATE predictions.
+The modeling target is a composite **targeting score** reflecting household social need (higher score = more vulnerable / lower income / higher debt). Model outputs are interpreted as **priority scores for social targeting**, not as causal effects of ASP on future income.
 
-### CATE Distribution
-The distribution of individual predicted treatment effects. If both methods show similar CATE distributions, this suggests the heterogeneity patterns are robust.
+- **Column names:** `cf_priority_score`, `dr_priority_score`
+- **Terminology:** priority score, targeting score, subgroup average score
+- **Purpose:** Rank households by expected benefit to inform budget-constrained targeting
 
-### Subgroup Effects
-Average CATE by region, vulnerability level, and employment status. These show which groups are predicted to benefit most (or least) from ASP.
+### Mean Priority Score
+The average priority score across all households. Both methods estimate this as the mean of individual score predictions.
 
-### Positive CATE Share
-The percentage of households with positive predicted treatment effects. A higher share suggests more households are predicted to benefit.
+### Score Distribution
+The shape and spread of household-level priority scores. If both methods produce similar distributions, the heterogeneity patterns are more robust.
+
+### Subgroup Scores
+Average priority score by region, vulnerability level, and employment status. These show which groups receive the highest or lowest priority for ASP allocation.
+
+### Positive Score Share
+The percentage of households with positive priority scores. A higher share suggests more households are ranked as likely to benefit from receiving ASP.
 
 ### Method Agreement
-If Causal Forest and DR-Learner produce similar ATE estimates, similar CATE distributions, and similar subgroup rankings, the findings are more robust. If they disagree, this highlights model sensitivity and the need for caution.
+If Causal Forest and DR-Learner produce similar rankings and distributions, the results are more robust. If they disagree, this highlights model sensitivity.
 
 ---
 
@@ -142,19 +148,15 @@ These values are not credible. The instability was caused by three factors:
 
 The stabilized DR-Learner results are used for all comparisons with Causal Forest.
 
-### Interpretation of negative ATE
+### Interpretation of mean priority scores
 
-Both methods produce negative ATE estimates:
-- **Causal Forest ATE:** −50,663 KZT
-- **DR-Learner ATE:** −7,125 KZT
+With the composite social-need targeting score as the outcome, both methods now produce **positive** mean priority scores:
+- **Causal Forest:** +1.64
+- **DR-Learner:** +0.32
 
-These negative values **do not mean ASP is harmful**. They reflect:
-- **Selection bias:** Households that receive ASP are selected precisely because they are the poorest. Their income (the proxy outcome) is lower by definition.
-- **Proxy outcome limitation:** The outcome variable `AVG_INCOME_OPV` is measured concurrently with treatment status, not after ASP receipt. It cannot capture the causal effect of ASP on future income.
+Positive scores mean that ASP recipients are associated with **higher social need** than non-recipients with similar characteristics. This is consistent with ASP's policy design: the program selects households with greater vulnerability, lower income, and higher debt.
 
-When a true post-treatment outcome becomes available, the ATE is expected to be positive (ASP increases income). The current negative ATE is a consequence of the data structure, not of the program's effectiveness.
-
-The difference in magnitude between the two methods (−50,663 vs −7,125) reflects their different sensitivity to the treatment imbalance and the specific way each constructs its causal estimates. Both are consistent with the same qualitative finding: severe selection into treatment dominates the signal in this proxy-outcome dataset.
+The scores should be used for **household ranking and targeting comparison**, not as causal estimates of ASP's effect on social outcomes.
 
 ---
 

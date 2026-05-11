@@ -1,20 +1,20 @@
 """
 Policy Optimization module for Causal Forest diploma project.
 
-Implements budget-constrained welfare targeting using predicted individual
-treatment effects (CATE) from the Causal Forest model.
+Implements budget-constrained welfare targeting using predicted household
+priority scores from the Causal Forest model.
 
 Two targeting strategies:
-1. Ranking-based targeting: select households with highest positive CATE
+1. Ranking-based targeting: select households with highest positive priority score
    until budget is exhausted.
 2. Comparison with random targeting and current ASP targeting.
 
 Mathematical formulation:
-    maximize sum(CATE_i * assign_i)
+    maximize sum(score_i * assign_i)
     subject to sum(cost_i * assign_i) <= Budget
     assign_i in {0, 1}
 
-This demonstrates how Causal Forest predictions can inform optimal
+This demonstrates how Causal Forest priority scores can inform optimal
 social assistance allocation.
 """
 
@@ -43,8 +43,8 @@ def load_cate_results() -> pd.DataFrame:
     """Load the Causal Forest results with predicted CATE."""
     path = TABLES_DIR / "causal_forest_results.csv"
     df = pd.read_csv(path)
-    if "cate_predicted" not in df.columns:
-        raise ValueError("cate_predicted column not found. Run causal_forest_main.py first.")
+    if "cf_priority_score" not in df.columns:
+        raise ValueError("cf_priority_score column not found. Run causal_forest_main.py first.")
     return df
 
 
@@ -94,11 +94,11 @@ def ranking_based_targeting(df: pd.DataFrame, budget: float) -> pd.DataFrame:
     results = df.copy()
     results["estimated_cost"] = estimate_household_cost(results)
 
-    # Sort by CATE descending
-    results = results.sort_values("cate_predicted", ascending=False).reset_index(drop=True)
+    # Sort by priority score descending
+    results = results.sort_values("cf_priority_score", ascending=False).reset_index(drop=True)
 
-    # Only consider positive CATE households
-    results["eligible"] = (results["cate_predicted"] > 0).astype(int)
+    # Only consider positive-score households
+    results["eligible"] = (results["cf_priority_score"] > 0).astype(int)
 
     # Greedy selection
     results["optimized_assign"] = 0
@@ -156,8 +156,8 @@ def compute_expected_welfare(df: pd.DataFrame, assignment_col: str) -> dict:
     This represents the total predicted benefit from treating selected households.
     """
     selected = df[df[assignment_col] == 1]
-    total_welfare = (selected["cate_predicted"]).sum()
-    mean_welfare = selected["cate_predicted"].mean() if len(selected) > 0 else 0
+    total_welfare = (selected["cf_priority_score"]).sum()
+    mean_welfare = selected["cf_priority_score"].mean() if len(selected) > 0 else 0
     n_selected = len(selected)
     total_cost = selected["estimated_cost"].sum() if "estimated_cost" in selected.columns else 0
 
@@ -224,7 +224,7 @@ def plot_strategy_comparison(comparison_df: pd.DataFrame):
         color=["#66c2a5", "#8da0cb", "#fc8d62"], edgecolor="black", linewidth=0.5
     )
     axes[1].set_title("Total Expected Welfare", fontsize=12, fontweight="bold")
-    axes[1].set_ylabel("Sum of CATE (tenge)")
+    axes[1].set_ylabel("Sum of Priority Scores (tenge)")
     axes[1].tick_params(axis="x", rotation=15)
 
     # Cost efficiency
@@ -233,7 +233,7 @@ def plot_strategy_comparison(comparison_df: pd.DataFrame):
         color=["#66c2a5", "#8da0cb", "#fc8d62"], edgecolor="black", linewidth=0.5
     )
     axes[2].set_title("Cost Efficiency\n(Welfare per tenge spent)", fontsize=12, fontweight="bold")
-    axes[2].set_ylabel("CATE / Cost")
+    axes[2].set_ylabel("Score / Cost")
     axes[2].tick_params(axis="x", rotation=15)
 
     plt.suptitle("Targeting Strategy Comparison", fontsize=14, fontweight="bold", y=1.02)
@@ -269,7 +269,7 @@ def plot_budget_sensitivity(df: pd.DataFrame):
     ax1.plot(budget_fractions * 100, random_welfare, "s--", color="#fc8d62",
              linewidth=2, markersize=5, label="Random")
     ax1.set_xlabel("Budget (% of full potential cost)", fontsize=12)
-    ax1.set_ylabel("Total Expected Welfare (sum CATE)", fontsize=12)
+    ax1.set_ylabel("Total Expected Welfare (sum scores)", fontsize=12)
     ax1.set_title("Budget Sensitivity: Optimized vs Random Targeting",
                   fontsize=14, fontweight="bold")
     ax1.legend(fontsize=11)
@@ -281,8 +281,8 @@ def plot_budget_sensitivity(df: pd.DataFrame):
 
 def plot_cate_rank_curve(df: pd.DataFrame):
     """Plot: Cumulative welfare as more households are targeted (ranked by CATE)."""
-    sorted_df = df.sort_values("cate_predicted", ascending=False).reset_index(drop=True)
-    cumulative_welfare = sorted_df["cate_predicted"].cumsum()
+    sorted_df = df.sort_values("cf_priority_score", ascending=False).reset_index(drop=True)
+    cumulative_welfare = sorted_df["cf_priority_score"].cumsum()
     n = len(sorted_df)
 
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -293,9 +293,9 @@ def plot_cate_rank_curve(df: pd.DataFrame):
                label=f"Optimal cutoff: {optimal_idx:,} households")
     ax.axhline(cumulative_welfare.max(), color="green", linestyle=":", linewidth=1,
                label=f"Max welfare: {cumulative_welfare.max():,.0f}")
-    ax.set_xlabel("Number of Households Targeted (ranked by CATE)", fontsize=12)
+    ax.set_xlabel("Number of Households Targeted (ranked by priority score)", fontsize=12)
     ax.set_ylabel("Cumulative Expected Welfare", fontsize=12)
-    ax.set_title("Cumulative Welfare Curve (Targeting by CATE Rank)",
+    ax.set_title("Cumulative Welfare Curve (Targeting by Priority Score Rank)",
                  fontsize=14, fontweight="bold")
     ax.legend(fontsize=11)
     ax.grid(True, alpha=0.3)
@@ -315,8 +315,8 @@ def main():
     # Load CATE results
     print("\n[1/5] Loading Causal Forest results...")
     df = load_cate_results()
-    print(f"  Loaded {len(df)} households with predicted CATE")
-    print(f"  CATE range: [{df['cate_predicted'].min():,.0f}, {df['cate_predicted'].max():,.0f}]")
+    print(f"  Loaded {len(df)} households with priority scores")
+    print(f"  Score range: [{df['cf_priority_score'].min():,.0f}, {df['cf_priority_score'].max():,.0f}]")
 
     # Estimate costs
     print("\n[2/5] Estimating household costs...")
@@ -344,7 +344,7 @@ def main():
     # Save selected households
     selected = optimized_df[optimized_df["optimized_assign"] == 1].copy()
     selected_summary = selected[[
-        "cate_predicted", "estimated_cost", "vulnerability_level",
+        "cf_priority_score", "estimated_cost", "vulnerability_level",
         "region_code", "FAMILY_CNT", "HEAD_INCOME"
     ]].describe().T
     save_table(selected_summary, "optimized_selection_summary.csv")

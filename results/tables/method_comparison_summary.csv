@@ -1,14 +1,14 @@
 ﻿Metric,Causal Forest,DR-Learner
 Method,CausalForestDML,DRLearner
-ATE,-50663.03,-7125.25
-ATE lower 95% CI,-51581.32,-7334.95
-ATE upper 95% CI,-49744.75,-6915.54
-Mean CATE,-50663.03,-7125.25
-Median CATE,-18862.5,-151.09
-Min CATE,-3013103.23,-1004054.44
-Max CATE,2456350.34,367087.75
-Std CATE,130633.41,29832.19
-Positive CATE households,10511,34298
-Positive CATE share (%),13.52,44.12
-Negative CATE households,67233,43365
+ATE (mean priority score),1.64,0.32
+ATE lower 95% CI,1.62,0.31
+ATE upper 95% CI,1.65,0.33
+Mean priority score,1.64,0.32
+Median priority score,1.36,0.09
+Min priority score,-32.2,-11.29
+Max priority score,38.74,31.1
+Std priority score,2.25,1.33
+Positive score households,67504,48690
+Positive score share (%),86.83,62.63
+Negative score households,10240,29054
 N observations,77744,77744

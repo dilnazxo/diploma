@@ -27,8 +27,8 @@ TEST_SIZE = 0.3
 # Treatment column name
 TREATMENT_COL = "asp_received"
 
-# Proxy outcome column (to be replaced with real post-treatment outcome when available)
-OUTCOME_COL = "outcome_proxy"
+# Modeling target: composite social-need targeting score (higher = more need)
+OUTCOME_COL = "targeting_score"
 
 # Vulnerability level mapping (handles both Latin and Cyrillic first letters)
 VULNERABILITY_MAP = {
@@ -71,6 +71,7 @@ LEAKAGE_COLS = [
     "FAMILY_CATEGORY",
     TREATMENT_COL,
     OUTCOME_COL,
+    "outcome_proxy",
 ]
 
 

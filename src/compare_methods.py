@@ -53,17 +53,17 @@ def create_comparison_summary(cf_summary, dr_summary):
     comparison = pd.DataFrame({
         "Metric": [
             "Method",
-            "ATE",
+            "ATE (mean priority score)",
             "ATE lower 95% CI",
             "ATE upper 95% CI",
-            "Mean CATE",
-            "Median CATE",
-            "Min CATE",
-            "Max CATE",
-            "Std CATE",
-            "Positive CATE households",
-            "Positive CATE share (%)",
-            "Negative CATE households",
+            "Mean priority score",
+            "Median priority score",
+            "Min priority score",
+            "Max priority score",
+            "Std priority score",
+            "Positive score households",
+            "Positive score share (%)",
+            "Negative score households",
             "N observations",
         ],
         "Causal Forest": [
@@ -71,14 +71,14 @@ def create_comparison_summary(cf_summary, dr_summary):
             round(cf_dict["ATE"], 2),
             round(cf_dict["ATE_CI_lower"], 2),
             round(cf_dict["ATE_CI_upper"], 2),
-            round(cf_dict["CATE_mean"], 2),
-            round(cf_dict["CATE_median"], 2),
-            round(cf_dict["CATE_min"], 2),
-            round(cf_dict["CATE_max"], 2),
-            round(cf_dict["CATE_std"], 2),
-            int(cf_dict["N_positive_CATE"]),
-            round(cf_dict["Pct_positive_CATE"], 2),
-            int(cf_dict["N_negative_CATE"]),
+            round(cf_dict["score_mean"], 2),
+            round(cf_dict["score_median"], 2),
+            round(cf_dict["score_min"], 2),
+            round(cf_dict["score_max"], 2),
+            round(cf_dict["score_std"], 2),
+            int(cf_dict["N_positive_score"]),
+            round(cf_dict["Pct_positive_score"], 2),
+            int(cf_dict["N_negative_score"]),
             int(cf_dict["N_observations"]),
         ],
         "DR-Learner": [
@@ -86,14 +86,14 @@ def create_comparison_summary(cf_summary, dr_summary):
             round(dr_dict["ATE"], 2),
             round(dr_dict["ATE_CI_lower"], 2),
             round(dr_dict["ATE_CI_upper"], 2),
-            round(dr_dict["mean_CATE"], 2),
-            round(dr_dict["median_CATE"], 2),
-            round(dr_dict["min_CATE"], 2),
-            round(dr_dict["max_CATE"], 2),
-            round(dr_dict["std_CATE"], 2),
-            int(dr_dict["N_positive_CATE"]),
-            round(dr_dict["positive_CATE_share_pct"], 2),
-            int(dr_dict["N_negative_CATE"]),
+            round(dr_dict["mean_score"], 2),
+            round(dr_dict["median_score"], 2),
+            round(dr_dict["min_score"], 2),
+            round(dr_dict["max_score"], 2),
+            round(dr_dict["std_score"], 2),
+            int(dr_dict["N_positive_score"]),
+            round(dr_dict["positive_score_share_pct"], 2),
+            int(dr_dict["N_negative_score"]),
             int(dr_dict["N_observations"]),
         ],
     })
@@ -103,8 +103,8 @@ def create_comparison_summary(cf_summary, dr_summary):
 
 def plot_cate_distribution_comparison(cf_results, dr_results):
     """Compare CATE distributions from both methods."""
-    cf_cate = cf_results["cate_predicted"].values
-    dr_cate = dr_results["dr_cate"].values
+    cf_cate = cf_results["cf_priority_score"].values
+    dr_cate = dr_results["dr_priority_score"].values
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
@@ -114,8 +114,8 @@ def plot_cate_distribution_comparison(cf_results, dr_results):
     axes[0].axvline(cf_cate.mean(), color="red", linestyle="--", linewidth=2,
                     label=f"ATE = {cf_cate.mean():,.0f}")
     axes[0].axvline(0, color="black", linestyle="-", linewidth=0.8, alpha=0.5)
-    axes[0].set_title("Causal Forest CATE", fontsize=13, fontweight="bold")
-    axes[0].set_xlabel("CATE (tenge)")
+    axes[0].set_title("Causal Forest Priority Score", fontsize=13, fontweight="bold")
+    axes[0].set_xlabel("Priority Score (tenge)")
     axes[0].set_ylabel("Frequency")
     axes[0].legend(fontsize=11)
 
@@ -124,12 +124,12 @@ def plot_cate_distribution_comparison(cf_results, dr_results):
     axes[1].axvline(dr_cate.mean(), color="red", linestyle="--", linewidth=2,
                     label=f"ATE = {dr_cate.mean():,.0f}")
     axes[1].axvline(0, color="black", linestyle="-", linewidth=0.8, alpha=0.5)
-    axes[1].set_title("DR-Learner CATE", fontsize=13, fontweight="bold")
-    axes[1].set_xlabel("CATE (tenge)")
+    axes[1].set_title("DR-Learner Priority Score", fontsize=13, fontweight="bold")
+    axes[1].set_xlabel("Priority Score (tenge)")
     axes[1].set_ylabel("Frequency")
     axes[1].legend(fontsize=11)
 
-    plt.suptitle("CATE Distribution Comparison: Causal Forest vs DR-Learner",
+    plt.suptitle("Priority Score Distribution: Causal Forest vs DR-Learner",
                  fontsize=14, fontweight="bold", y=1.02)
     plt.tight_layout()
     save_figure(fig, "cate_distribution_comparison.png")
@@ -162,8 +162,8 @@ def plot_ate_comparison(cf_summary, dr_summary):
     ax.set_xticks(x)
     ax.set_xticklabels(methods, fontsize=12)
     ax.axhline(0, color="black", linestyle="-", linewidth=0.8)
-    ax.set_ylabel("ATE (tenge)", fontsize=12)
-    ax.set_title("ATE Comparison: Causal Forest vs DR-Learner\n(with 95% confidence intervals)",
+    ax.set_ylabel("Mean Priority Score (tenge)", fontsize=12)
+    ax.set_title("Mean Priority Score Comparison: CF vs DR-Learner\n(with 95% confidence intervals)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     save_figure(fig, "ate_comparison.png")
@@ -176,7 +176,7 @@ def plot_positive_cate_share(cf_summary, dr_summary):
     dr_dict = dr_summary.iloc[0].to_dict()
 
     methods = ["Causal Forest", "DR-Learner"]
-    shares = [cf_dict["Pct_positive_CATE"], dr_dict["positive_CATE_share_pct"]]
+    shares = [cf_dict["Pct_positive_score"], dr_dict["positive_score_share_pct"]]
 
     fig, ax = plt.subplots(figsize=(8, 5))
     colors = ["#8da0cb", "#fc8d62"]
@@ -187,7 +187,7 @@ def plot_positive_cate_share(cf_summary, dr_summary):
                 f"{share:.1f}%", ha="center", va="bottom", fontsize=13, fontweight="bold")
 
     ax.set_ylabel("Share of households (%)", fontsize=12)
-    ax.set_title("Households with Positive Predicted CATE",
+    ax.set_title("Households with Positive Priority Score",
                  fontsize=13, fontweight="bold")
     ax.set_ylim(0, max(shares) * 1.2)
     plt.tight_layout()

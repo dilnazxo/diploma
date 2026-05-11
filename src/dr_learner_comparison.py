@@ -14,7 +14,7 @@ Stabilization applied (the dataset has only 0.87% treated):
 
 Method: econml.dr.DRLearner
 Treatment: asp_received (binary)
-Outcome: outcome_proxy (AVG_INCOME_OPV — proxy, not true post-treatment outcome)
+Outcome: targeting_score (composite social-need score, higher = more need)
 X features: 18 covariates (see results/tables/model_features.csv)
 """
 
@@ -182,8 +182,8 @@ def fit_dr_learner(Y, T, X):
 
 
 def estimate_effects(dr_learner, X, df_model, feature_names):
-    """Estimate ATE and individual CATE from DR-Learner."""
-    print("\n[4/6] Estimating treatment effects...")
+    """Estimate individual priority scores from DR-Learner."""
+    print("\n[4/6] Estimating priority scores...")
 
     # Individual CATE
     cate = dr_learner.effect(X)
@@ -217,7 +217,7 @@ def estimate_effects(dr_learner, X, df_model, feature_names):
 
     # Add CATE to dataframe
     df_model = df_model.copy()
-    df_model["dr_cate"] = cate
+    df_model["dr_priority_score"] = cate
 
     # Summary dict
     summary = {
@@ -226,14 +226,14 @@ def estimate_effects(dr_learner, X, df_model, feature_names):
         "ATE_CI_lower": ate_ci_lower,
         "ATE_CI_upper": ate_ci_upper,
         "ATE_stderr": ate_stderr,
-        "mean_CATE": cate.mean(),
-        "median_CATE": np.median(cate),
-        "min_CATE": cate.min(),
-        "max_CATE": cate.max(),
-        "std_CATE": cate.std(),
-        "N_positive_CATE": int((cate > 0).sum()),
-        "positive_CATE_share_pct": (cate > 0).mean() * 100,
-        "N_negative_CATE": int((cate < 0).sum()),
+        "mean_score": cate.mean(),
+        "median_score": np.median(cate),
+        "min_score": cate.min(),
+        "max_score": cate.max(),
+        "std_score": cate.std(),
+        "N_positive_score": int((cate > 0).sum()),
+        "positive_score_share_pct": (cate > 0).mean() * 100,
+        "N_negative_score": int((cate < 0).sum()),
         "N_observations": len(cate),
         "N_treated": int(df_model[TREATMENT_COL].sum()),
         "N_control": int((df_model[TREATMENT_COL] == 0).sum()),
@@ -290,7 +290,7 @@ def save_results(df_model, cate, summary, feature_names):
     ensure_dirs()
 
     # 1. Full results
-    results_cols = [TREATMENT_COL, OUTCOME_COL, "dr_cate"]
+    results_cols = [TREATMENT_COL, OUTCOME_COL, "dr_priority_score"]
     if "FAMILY_ID" in df_model.columns:
         results_cols = ["FAMILY_ID"] + results_cols
     for gc in ["vulnerability_level", "region_code", "IS_WORKING"]:
@@ -307,18 +307,18 @@ def save_results(df_model, cate, summary, feature_names):
 
     # 3. Subgroup tables
     if "region_code" in df_model.columns:
-        by_region = df_model.groupby("region_code")["dr_cate"].agg(
+        by_region = df_model.groupby("region_code")["dr_priority_score"].agg(
             ["mean", "std", "count"]
         ).round(2)
-        by_region.columns = ["mean_cate", "std_cate", "count"]
+        by_region.columns = ["mean_score", "std_score", "count"]
         by_region.to_csv(TABLES_DIR / "dr_learner_by_region.csv", encoding="utf-8-sig")
         print(f"  Saved: {TABLES_DIR / 'dr_learner_by_region.csv'}")
 
     if "vulnerability_level" in df_model.columns:
-        by_vuln = df_model.groupby("vulnerability_level")["dr_cate"].agg(
+        by_vuln = df_model.groupby("vulnerability_level")["dr_priority_score"].agg(
             ["mean", "std", "count"]
         ).round(2)
-        by_vuln.columns = ["mean_cate", "std_cate", "count"]
+        by_vuln.columns = ["mean_score", "std_score", "count"]
         by_vuln.to_csv(TABLES_DIR / "dr_learner_by_vulnerability.csv", encoding="utf-8-sig")
         print(f"  Saved: {TABLES_DIR / 'dr_learner_by_vulnerability.csv'}")
 
@@ -334,10 +334,10 @@ def generate_plots(df_model, cate, summary):
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.hist(cate, bins=60, color="#fc8d62", edgecolor="black", linewidth=0.3, alpha=0.8)
     ax.axvline(ate, color="red", linestyle="--", linewidth=2.5,
-               label=f"ATE = {ate:,.0f}")
+               label=f"Mean score = {ate:,.0f}")
     ax.axvline(0, color="black", linestyle="-", linewidth=1, alpha=0.5)
-    ax.set_title("DR-Learner: Distribution of Predicted CATE", fontsize=14, fontweight="bold")
-    ax.set_xlabel("Predicted CATE (tenge)")
+    ax.set_title("DR-Learner: Distribution of Priority Scores", fontsize=14, fontweight="bold")
+    ax.set_xlabel("DR Priority Score (tenge)")
     ax.set_ylabel("Frequency")
     ax.legend(fontsize=12)
     plt.tight_layout()
@@ -347,13 +347,13 @@ def generate_plots(df_model, cate, summary):
     # Plot 2: CATE by region
     if "region_code" in df_model.columns:
         fig, ax = plt.subplots(figsize=(10, 6))
-        by_region = df_model.groupby("region_code")["dr_cate"].mean().sort_values()
+        by_region = df_model.groupby("region_code")["dr_priority_score"].mean().sort_values()
         colors = np.where(by_region.values > 0, "#66c2a5", "#fc8d62")
         ax.barh([f"Region {int(r)}" for r in by_region.index], by_region.values,
                 color=colors, edgecolor="black", linewidth=0.5)
         ax.axvline(0, color="black", linestyle="-", linewidth=0.8)
-        ax.set_title("DR-Learner: Average CATE by Region", fontsize=14, fontweight="bold")
-        ax.set_xlabel("Mean CATE (tenge)")
+        ax.set_title("DR-Learner: Average Priority Score by Region", fontsize=14, fontweight="bold")
+        ax.set_xlabel("Mean Priority Score (tenge)")
         plt.tight_layout()
         save_figure(fig, "dr_cate_by_region.png")
         plt.close(fig)
@@ -361,7 +361,7 @@ def generate_plots(df_model, cate, summary):
     # Plot 3: CATE by vulnerability level
     if "vulnerability_level" in df_model.columns:
         fig, ax = plt.subplots(figsize=(10, 6))
-        by_vuln = df_model.groupby("vulnerability_level")["dr_cate"].mean()
+        by_vuln = df_model.groupby("vulnerability_level")["dr_priority_score"].mean()
         x = by_vuln.index.astype(int)
         colors_vuln = ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e"]
         ax.bar(x, by_vuln.values, color=colors_vuln[:len(x)],
@@ -369,9 +369,9 @@ def generate_plots(df_model, cate, summary):
         ax.axhline(0, color="black", linestyle="-", linewidth=0.8)
         ax.set_xticks(x)
         ax.set_xticklabels([f"Level {v}\n({'ABCDE'[v-1]})" for v in x])
-        ax.set_title("DR-Learner: Average CATE by Vulnerability Level",
+        ax.set_title("DR-Learner: Average Priority Score by Vulnerability Level",
                      fontsize=14, fontweight="bold")
-        ax.set_ylabel("Mean CATE (tenge)")
+        ax.set_ylabel("Mean Priority Score (tenge)")
         plt.tight_layout()
         save_figure(fig, "dr_cate_by_vulnerability.png")
         plt.close(fig)
