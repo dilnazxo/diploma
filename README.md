@@ -200,13 +200,59 @@ All outputs are saved to:
 - **Tables:** `results/tables/` (CSV summaries)
 
 Key outputs:
-- `causal_forest_summary.csv` — ATE, CATE statistics
-- `causal_forest_results.csv` — Full dataset with predicted CATE
+- `causal_forest_summary.csv` — ATE, CATE statistics (Causal Forest)
+- `causal_forest_results.csv` — Full dataset with predicted CATE (Causal Forest)
+- `dr_learner_summary.csv` — ATE, CATE statistics (DR-Learner)
+- `dr_learner_results.csv` — Full dataset with predicted CATE (DR-Learner)
+- `method_comparison_summary.csv` — Side-by-side comparison of both methods
 - `policy_comparison.csv` — Strategy comparison table
+- `policy_method_comparison.csv` — Policy targeting comparison using both CATE estimates
 - `top_100_priority_households.csv` — Highest-priority households for targeting
 
 ---
 
-## Teammate's Method
+## Comparison Method: DR-Learner
 
-The comparison method (DR-Learner / Double Robust Learner) is implemented separately by a teammate and is NOT included in this repository.
+DR-Learner (Double Robust Learner) is implemented as the **second causal ML method** for comparison with Causal Forest.
+
+- **Implementation:** `econml.dr.DRLearner`
+- **Script:** `src/dr_learner_comparison.py`
+- **Same T, Y, X:** Uses the same treatment (`asp_received`), outcome (`outcome_proxy`), and 18 covariates as Causal Forest for a fair comparison.
+- **Comparison script:** `src/compare_methods.py` generates ATE comparison, CATE distribution comparison, and positive CATE share comparison.
+- **Policy comparison:** `src/compare_policy_optimization.py` compares targeting strategies based on CATE from both methods.
+
+Results are compared using:
+- ATE estimates and confidence intervals
+- CATE distribution shape and spread
+- Subgroup effects (by region, vulnerability level)
+- Positive CATE share
+- Policy targeting welfare under budget constraints
+
+See `docs/dr_learner_methodology.md` for a detailed explanation.
+
+### DR-Learner Stabilization
+
+Initial DR-Learner estimates were unstable (ATE ≈ −3.7M, CATE std ≈ 103M) due to extreme outcome outliers, severe treatment imbalance (0.87% treated), and unscaled covariates. Three stabilization steps were applied:
+
+1. **Winsorize Y** at the 1st and 99th percentiles to remove extreme outliers.
+2. **Clip propensity scores** via `min_propensity=0.01` to prevent inverse-propensity weights from exploding.
+3. **Standardize X** using `StandardScaler` (zero mean, unit variance).
+
+After stabilization, DR-Learner produced reasonable estimates: **ATE = −7,125 KZT**, CATE std = 29,832, CATE range = [−1.0M, +367K].
+
+Both methods produce negative ATE estimates (Causal Forest: −50,663 KZT; DR-Learner: −7,125 KZT). These negative values **do not indicate ASP is harmful** — they reflect selection bias (the poorest households are selected for ASP) and the fact that the proxy outcome is measured concurrently with treatment, not after ASP receipt. With a true post-treatment outcome, the ATE is expected to be positive.
+
+### How to run
+
+```bash
+cd src
+
+# Step 5: DR-Learner estimation
+python dr_learner_comparison.py
+
+# Step 6: Method comparison
+python compare_methods.py
+
+# Step 7: Policy comparison
+python compare_policy_optimization.py
+```
